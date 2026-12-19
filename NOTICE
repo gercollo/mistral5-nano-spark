@@ -1,9 +1,11 @@
-Mistral 5 Nano HyperFlare FastHead Recipe for Single DGX Spark (GB10 / SM121)
+Mistral 5 Nano DGX Spark Recipes (Sparkles CUDA 13.0 & HyperFlare FastHead)
 
 This repository contains no model weights. It builds on and credits:
 
 - Mistral AI & NVIDIA for Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview,
   Mistral 5 Ecosystem Open-Weight License).
+- devteapot/Sparkles (MIT) for the pure C++/CUDA SM121 Mistral 5 engine,
+  VMM paged FP8 KV, Pixtral FP8 vision, and adaptive MTP k<=7 runtime.
 - NVIDIA/hyperflare-inference (Apache-2.0) for the pure-Rust Flare runtime and
   Ignition AOT exporter.
 - local-inference-lab/hyperflare-recipes and local-inference-lab/flashinfer

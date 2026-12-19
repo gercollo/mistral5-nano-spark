@@ -1,0 +1,166 @@
+{
+  "decode_x1": {
+    "code_t0": {
+      "prompt_tokens": 52,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_s": 0.191,
+      "gen_s": 6.509,
+      "total_s": 6.7,
+      "decode_tps": 78.66,
+      "e2e_tps": 76.42,
+      "prefill_tps": 272.1,
+      "content_head": "",
+      "reasoning_head": "I need respond to user: \"Write a complete, clean Python LRU cache implementation using a doubly linked list and hash map, with O(1) get and put and br",
+      "tool_calls": []
+    },
+    "math_t0": {
+      "prompt_tokens": 46,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_s": 0.185,
+      "gen_s": 7.36,
+      "total_s": 7.546,
+      "decode_tps": 69.56,
+      "e2e_tps": 67.85,
+      "prefill_tps": 248.2,
+      "content_head": "We want integers divisible by **exactly one** of 3 or 5.\n\n### 1. Sum the multiples",
+      "reasoning_head": "I need solve step by step sum positive integers n<=200 divisible by 3 or 5 but not both (exclusive or). Should compute carefully. Should present steps",
+      "tool_calls": []
+    },
+    "prose_t1": {
+      "prompt_tokens": 39,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_s": 0.179,
+      "gen_s": 10.179,
+      "total_s": 10.358,
+      "decode_tps": 50.3,
+      "e2e_tps": 49.43,
+      "prefill_tps": 218.1,
+      "content_head": "",
+      "reasoning_head": "I need write vivid atmospheric 400-word essay about lighthouse keeper maintaining Fresnel lens during winter storm. Should have exactly 400 words like",
+      "tool_calls": []
+    },
+    "struct_t0": {
+      "prompt_tokens": 56,
+      "cached_tokens": 0,
+      "completion_tokens": 512,
+      "ttft_s": 0.194,
+      "gen_s": 7.76,
+      "total_s": 7.954,
+      "decode_tps": 65.98,
+      "e2e_tps": 64.37,
+      "prefill_tps": 288.8,
+      "content_head": "[\n  {\"name\":\"Nebula A1\",\"arch\":\"NebulaCore 1.0\",\"vram_gb\":24,\"bandwidth_gbs\":1024,\"fp4_tflops\":180,\"tdp_w\":300},\n  {\"name\":\"Nebula A2\",\"arch\":\"",
+      "reasoning_head": "I need respond raw JSON only, valid JSON array 12 synthetic GPU specs fields name arch vram_gb bandwidth_gbs fp4_tflops tdp_w. Should generate plausib",
+      "tool_calls": []
+    }
+  },
+  "concurrency": {
+    "x2": {
+      "wall_s": 5.2,
+      "total_completion_tokens": 512,
+      "aggregate_tps": 98.54,
+      "per_stream_mean_tps": 53.55,
+      "ttfts_s": [
+        0.165,
+        0.165
+      ]
+    },
+    "x4": {
+      "wall_s": 7.35,
+      "total_completion_tokens": 1024,
+      "aggregate_tps": 139.26,
+      "per_stream_mean_tps": 41.94,
+      "ttfts_s": [
+        0.246,
+        0.247,
+        0.247,
+        0.246
+      ]
+    }
+  },
+  "prefill_cold": {
+    "4k": {
+      "prompt_tokens": 4061,
+      "cached_tokens": 0,
+      "completion_tokens": 16,
+      "ttft_s": 0.793,
+      "gen_s": 0.139,
+      "total_s": 0.932,
+      "decode_tps": 114.84,
+      "e2e_tps": 17.17,
+      "prefill_tps": 5123.0,
+      "content_head": "",
+      "reasoning_head": "I need respond to user. Should understand task. User provides huge repeated text",
+      "tool_calls": []
+    },
+    "16k": {
+      "prompt_tokens": 16136,
+      "cached_tokens": 0,
+      "completion_tokens": 16,
+      "ttft_s": 2.582,
+      "gen_s": 0.14,
+      "total_s": 2.722,
+      "decode_tps": 114.69,
+      "e2e_tps": 5.88,
+      "prefill_tps": 6248.5,
+      "content_head": "",
+      "reasoning_head": "I need respond one word READY. Should consider user huge repeated text and",
+      "tool_calls": []
+    },
+    "32k": {
+      "prompt_tokens": 32236,
+      "cached_tokens": 0,
+      "completion_tokens": 16,
+      "ttft_s": 5.053,
+      "gen_s": 0.164,
+      "total_s": 5.218,
+      "decode_tps": 97.3,
+      "e2e_tps": 3.07,
+      "prefill_tps": 6379.2,
+      "content_head": "",
+      "reasoning_head": "I need respond to user. Should understand task. User provided huge repeated text",
+      "tool_calls": []
+    }
+  },
+  "vision": {
+    "prompt_tokens": 34,
+    "cached_tokens": 0,
+    "completion_tokens": 37,
+    "ttft_s": 0.198,
+    "gen_s": 0.484,
+    "total_s": 0.682,
+    "decode_tps": 76.5,
+    "e2e_tps": 54.25,
+    "prefill_tps": 171.4,
+    "content_head": "Red",
+    "reasoning_head": "I need to respond with one word dominant color image. Should inspect: image appears solid red/crimson. I'll respond \"Red\". Make sure no extra.",
+    "tool_calls": []
+  },
+  "tools": {
+    "prompt_tokens": 85,
+    "cached_tokens": 0,
+    "completion_tokens": 65,
+    "ttft_s": 0.147,
+    "gen_s": 0.809,
+    "total_s": 0.956,
+    "decode_tps": 80.3,
+    "e2e_tps": 67.96,
+    "prefill_tps": 578.5,
+    "content_head": "",
+    "reasoning_head": "I need respond to user request call get_weather for Paris right now. Should use tool. I have functions.get_weather city string. Should call with Paris",
+    "tool_calls": [
+      {
+        "index": 0,
+        "id": "call_16",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": "{\"city\":\"Paris\"}"
+        }
+      }
+    ]
+  }
+}

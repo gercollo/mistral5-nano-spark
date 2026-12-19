@@ -1,0 +1,21 @@
+{
+  "label": "mistral_sparkles_nvfp4_1m",
+  "model": "OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored",
+  "engine": "Sparkles SM121a (--dense-mode nvfp4, MXFP4 experts, 64K NVFP4 draft, adaptive MTP k=7)",
+  "configured_context": 1048576,
+  "gpu_mem_utilization": 0.53,
+  "kv_dtype_arch": "fp8_sparse_dsa_gdp_vmm_paged",
+  "boot_ok": true,
+  "cold_boot_s": 17.5,
+  "weights_gb_idle": 53.68,
+  "gpu_allocated_gb_post_500k": 64.66,
+  "kv_pages_total": 524288,
+  "kv_page_tokens": 16,
+  "kv_cache_tokens": 8388608,
+  "kv_cache_gib_total": 50.8,
+  "kv_kb_per_token": 6.35,
+  "sessions_at_262k": 32.0,
+  "sessions_at_1m": 8.0,
+  "mem_available_mb_loaded": 62464,
+  "mem_available_mb_post_500k": 50176
+}

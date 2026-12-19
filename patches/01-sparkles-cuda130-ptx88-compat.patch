@@ -1,0 +1,231 @@
+diff --git a/src/core/sm121_primitives.cuh b/src/core/sm121_primitives.cuh
+index ec2ea55..a618dc3 100644
+--- a/src/core/sm121_primitives.cuh
++++ b/src/core/sm121_primitives.cuh
+@@ -311,7 +311,7 @@ __device__ __forceinline__ float bf16x2_hi_f32(uint32_t u) {
+ __device__ __forceinline__ float e4m3_to_f32(uint8_t b) {
+     const uint16_t pair = (uint16_t)b;
+     uint32_t out;
+-    asm("cvt.rn.bf16x2.e4m3x2 %0, %1;" : "=r"(out) : "h"(pair));
++    asm("{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }" : "=r"(out) : "h"(pair));
+     return bf16x2_lo_f32(out);
+ }
+ 
+@@ -320,14 +320,14 @@ __device__ __forceinline__ float2 fp4x2_to_f32x2(uint8_t b) {
+     asm("{\n\t"
+         ".reg .b8 qb;\n\t"
+         "cvt.u8.u32 qb, %1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %0, qb;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, qb; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
+         "}" : "=r"(out) : "r"((uint32_t)b));
+     return make_float2(bf16x2_lo_f32(out), bf16x2_hi_f32(out));
+ }
+ 
+ __device__ __forceinline__ float2 fp8x2_to_f32x2(uint16_t u) {
+     uint32_t out;
+-    asm("cvt.rn.bf16x2.e4m3x2 %0, %1;" : "=r"(out) : "h"(u));
++    asm("{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }" : "=r"(out) : "h"(u));
+     return make_float2(bf16x2_lo_f32(out), bf16x2_hi_f32(out));
+ }
+ 
+@@ -336,8 +336,8 @@ __device__ __forceinline__ float4 e4m3x4_to_f32x4(uint32_t u) {
+     asm("{\n\t"
+         ".reg .b16 h01, h23;\n\t"
+         "mov.b32 {h01, h23}, %2;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 %0, h01;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 %1, h23;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h01; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h23; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %1, _cf1, _cf0; }\n\t"
+         "}" : "=r"(b01), "=r"(b23) : "r"(u));
+     return make_float4(bf16x2_lo_f32(b01), bf16x2_hi_f32(b01),
+                        bf16x2_lo_f32(b23), bf16x2_hi_f32(b23));
+@@ -379,10 +379,10 @@ __device__ __forceinline__ void e2m1x8_to_bf16x2x4_sm121(
+         "cvt.u8.u32 b1, t1;\n\t"
+         "cvt.u8.u32 b2, t2;\n\t"
+         "cvt.u8.u32 b3, t3;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %0, b0;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %1, b1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %2, b2;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %3, b3;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %1, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b2; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %2, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b3; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %3, _cf1, _cf0; }\n\t"
+         "}"
+         : "=&r"(w0), "=&r"(w1), "=&r"(w2), "=&r"(w3) : "r"(packed8));
+ }
+@@ -397,8 +397,8 @@ __device__ __forceinline__ float fp4_quad_dot_reg(uint32_t q16, const float4& x0
+         "shr.u32 t1, %2, 8;\n\t"
+         "cvt.u8.u32 b0, %2;\n\t"
+         "cvt.u8.u32 b1, t1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %0, b0;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 %1, b1;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %1, _cf1, _cf0; }\n\t"
+         "}" : "=r"(w0), "=r"(w1) : "r"(q16));
+     float p = bf16x2_hi_f32(w0) * x0.y;
+     p = fmaf(bf16x2_lo_f32(w0), x0.x, p);
+@@ -418,7 +418,7 @@ __device__ __forceinline__ float fp4_block16_dot_reg(
+         asm("{\n\t"
+             ".reg .b8 qb;\n\t"
+             "cvt.u8.u32 qb, %1;\n\t"
+-            "cvt.rn.bf16x2.e2m1x2 %0, qb;\n\t"
++            "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, qb; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
+             "}" : "=r"(out) : "r"(byte_val));
+         return out;
+     };
+@@ -489,8 +489,8 @@ __device__ __forceinline__ float fp8_quad_dot(uint32_t qw, const float4& xv) {
+     asm("{\n\t"
+         ".reg .b16 h01, h23;\n\t"
+         "mov.b32 {h01, h23}, %2;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 %0, h01;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 %1, h23;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h01; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h23; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %1, _cf1, _cf0; }\n\t"
+         "}" : "=r"(b01), "=r"(b23) : "r"(qw));
+     return fmaf(bf16x2_lo_f32(b01), xv.x, fmaf(bf16x2_hi_f32(b01), xv.y,
+            fmaf(bf16x2_lo_f32(b23), xv.z, bf16x2_hi_f32(b23) * xv.w)));
+@@ -611,7 +611,7 @@ __device__ __forceinline__ uint32_t pack_f16x2_clamped(float a, float b) {
+ __device__ __forceinline__ uint32_t e4m3_to_bf16x2_sm121(uint8_t sc) {
+     const uint16_t pair = (uint16_t)sc | ((uint16_t)sc << 8);
+     uint32_t out;
+-    asm("cvt.rn.bf16x2.e4m3x2 %0, %1;" : "=r"(out) : "h"(pair));
++    asm("{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }" : "=r"(out) : "h"(pair));
+     return out;
+ }
+ 
+@@ -619,7 +619,7 @@ __device__ __forceinline__ void e4m3x2_to_bf16x2_pair_sm121(
+     uint16_t sc2, uint32_t& s0, uint32_t& s1)
+ {
+     uint32_t both;
+-    asm("cvt.rn.bf16x2.e4m3x2 %0, %1;" : "=r"(both) : "h"(sc2));
++    asm("{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }" : "=r"(both) : "h"(sc2));
+     asm("prmt.b32 %0, %2, %2, 0x1010;\n\t"
+         "prmt.b32 %1, %2, %2, 0x3232;"
+         : "=r"(s0), "=r"(s1) : "r"(both));
+@@ -632,8 +632,8 @@ __device__ __forceinline__ void e4m3x4_to_bf16x2_quad_sm121(
+         ".reg .b16 h01, h23;\n\t"
+         ".reg .b32 b01, b23;\n\t"
+         "mov.b32 {h01, h23}, %4;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 b01, h01;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 b23, h23;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h01; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 b01, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h23; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 b23, _cf1, _cf0; }\n\t"
+         "prmt.b32 %0, b01, b01, 0x1010;\n\t"
+         "prmt.b32 %1, b01, b01, 0x3232;\n\t"
+         "prmt.b32 %2, b23, b23, 0x1010;\n\t"
+@@ -647,8 +647,8 @@ __device__ __forceinline__ void e4m3x4_to_bf16x2x2_sm121(
+ {
+     const uint16_t lo = (uint16_t)(qw & 0xffffu);
+     const uint16_t hi = (uint16_t)(qw >> 16);
+-    asm("cvt.rn.bf16x2.e4m3x2 %0, %2;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 %1, %3;"
++    asm("{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %2; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %3; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %1, _cf1, _cf0; }"
+         : "=r"(b01), "=r"(b23) : "h"(lo), "h"(hi));
+ }
+ 
+@@ -667,10 +667,10 @@ __device__ __forceinline__ void e2m1x8_scaled_to_bf16x2x4_sm121(
+         "cvt.u8.u32 b1, t1;\n\t"
+         "cvt.u8.u32 b2, t2;\n\t"
+         "cvt.u8.u32 b3, t3;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v0, b0;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v1, b1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v2, b2;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v3, b3;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v1, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b2; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v2, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b3; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v3, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 %0, v0, %5;\n\t"
+         "mul.bf16x2 %1, v1, %5;\n\t"
+         "mul.bf16x2 %2, v2, %5;\n\t"
+@@ -729,7 +729,7 @@ __device__ __forceinline__ uint32_t ue4m3_scaled0125_to_bf16x2_sm121(uint8_t sc)
+     uint32_t out;
+     asm("{\n\t"
+         ".reg .b32 tmp;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 tmp, %1;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 tmp, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 %0, tmp, %2;\n\t"
+         "}" : "=r"(out) : "h"(pair), "r"(c0125));
+     return out;
+@@ -752,10 +752,10 @@ __device__ __forceinline__ void e2m1x8_scaled_to_e4m3x8_sm121(
+         "cvt.u8.u32 b1, t1;\n\t"
+         "cvt.u8.u32 b2, t2;\n\t"
+         "cvt.u8.u32 b3, t3;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v0, b0;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v1, b1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v2, b2;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v3, b3;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v1, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b2; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v2, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b3; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v3, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 v0, v0, %3;\n\t"
+         "mul.bf16x2 v1, v1, %3;\n\t"
+         "mul.bf16x2 v2, v2, %3;\n\t"
+diff --git a/src/models/m5/kernels_core.cu b/src/models/m5/kernels_core.cu
+index e7888a0..1624f80 100644
+--- a/src/models/m5/kernels_core.cu
++++ b/src/models/m5/kernels_core.cu
+@@ -3433,8 +3433,8 @@ __device__ __forceinline__ void m5_core_e4m3x4_scaled_to_bf16x2x2(
+         ".reg .b16 h0, h1;\n\t"
+         ".reg .b32 b0, b1;\n\t"
+         "mov.b32 {h0, h1}, %2;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 b0, h0;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 b1, h1;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 b0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 b1, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 %0, b0, %3;\n\t"
+         "mul.bf16x2 %1, b1, %3;\n\t"
+         "}" : "=r"(lo), "=r"(hi) : "r"(qw), "r"(sc));
+@@ -5117,8 +5117,8 @@ __device__ __forceinline__ void m5_core_e2m1x4_scaled_to_bf16x2x2(
+         "shr.u32 t1, %2, 8;\n\t"
+         "cvt.u8.u32 b0, %2;\n\t"
+         "cvt.u8.u32 b1, t1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v0, b0;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v1, b1;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v1, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 %0, v0, %3;\n\t"
+         "mul.bf16x2 %1, v1, %3;\n\t"
+         "}" : "=r"(lo), "=r"(hi) : "r"(q16), "r"(sc_bf16x2));
+@@ -6024,7 +6024,7 @@ inline void launch_bf16_hmma_batched(
+ __device__ __forceinline__ void m5_e4m3x2_to_f32x2(uint16_t s2, float& s_lo, float& s_hi) {
+ #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 1000)
+     uint32_t b;
+-    asm("cvt.rn.bf16x2.e4m3x2 %0, %1;" : "=r"(b) : "h"(s2));
++    asm("{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, %1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 %0, _cf1, _cf0; }" : "=r"(b) : "h"(s2));
+     s_lo = bf16x2_lo_f32(b);
+     s_hi = bf16x2_hi_f32(b);
+ #else
+diff --git a/src/models/m5/kernels_prefill.cu b/src/models/m5/kernels_prefill.cu
+index e3ba49a..c807736 100644
+--- a/src/models/m5/kernels_prefill.cu
++++ b/src/models/m5/kernels_prefill.cu
+@@ -1952,8 +1952,8 @@ __device__ __forceinline__ void m5_e4m3x4_scaled_to_bf16x2x2(
+         ".reg .b16 h0, h1;\n\t"
+         ".reg .b32 b0, b1;\n\t"
+         "mov.b32 {h0, h1}, %2;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 b0, h0;\n\t"
+-        "cvt.rn.bf16x2.e4m3x2 b1, h1;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 b0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e4m3x2 _ct, h1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 b1, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 %0, b0, %3;\n\t"
+         "mul.bf16x2 %1, b1, %3;\n\t"
+         "}" : "=r"(lo), "=r"(hi) : "r"(qw), "r"(sc));
+diff --git a/src/models/m5/m5_mtp.cu b/src/models/m5/m5_mtp.cu
+index 3a6c0dd..1286138 100644
+--- a/src/models/m5/m5_mtp.cu
++++ b/src/models/m5/m5_mtp.cu
+@@ -721,8 +721,8 @@ static __device__ __forceinline__ void mtp_e2m1x4_scaled_to_bf16x2x2(
+         "shr.u32 t1, %2, 8;\n\t"
+         "cvt.u8.u32 b0, %2;\n\t"
+         "cvt.u8.u32 b1, t1;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v0, b0;\n\t"
+-        "cvt.rn.bf16x2.e2m1x2 v1, b1;\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b0; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v0, _cf1, _cf0; }\n\t"
++        "{ .reg .b32 _ct; .reg .b16 _ch0, _ch1; .reg .f32 _cf0, _cf1; cvt.rn.f16x2.e2m1x2 _ct, b1; mov.b32 {_ch0, _ch1}, _ct; cvt.f32.f16 _cf0, _ch0; cvt.f32.f16 _cf1, _ch1; cvt.rn.bf16x2.f32 v1, _cf1, _cf0; }\n\t"
+         "mul.bf16x2 %0, v0, %3;\n\t"
+         "mul.bf16x2 %1, v1, %3;\n\t"
+         "}" : "=r"(lo), "=r"(hi) : "r"(q16), "r"(sc_bf16x2));

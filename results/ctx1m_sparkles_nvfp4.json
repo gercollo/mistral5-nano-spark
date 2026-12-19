@@ -1,0 +1,67 @@
+{
+  "label": "sparkles_nvfp4",
+  "profile": "mistral",
+  "model": "NemoChonk-Nano-95B-A7B-Uncensored",
+  "rows": [
+    {
+      "target_tokens": 1024,
+      "prompt_tokens": 1107,
+      "completion_tokens": 256,
+      "ttft_ms": 400.8,
+      "prefill_tps": 2762.3,
+      "decode_tps": 70.3,
+      "e2e_tps": 63.6,
+      "wall_s": 4.026,
+      "passkey_recalled": true,
+      "status": "ok"
+    },
+    {
+      "target_tokens": 32768,
+      "prompt_tokens": 31114,
+      "completion_tokens": 256,
+      "ttft_ms": 4728.9,
+      "prefill_tps": 6579.5,
+      "decode_tps": 76.7,
+      "e2e_tps": 31.8,
+      "wall_s": 8.053,
+      "passkey_recalled": true,
+      "status": "ok"
+    },
+    {
+      "target_tokens": 131072,
+      "prompt_tokens": 124129,
+      "completion_tokens": 256,
+      "ttft_ms": 19784.1,
+      "prefill_tps": 6274.2,
+      "decode_tps": 64.5,
+      "e2e_tps": 10.8,
+      "wall_s": 23.739,
+      "passkey_recalled": true,
+      "status": "ok"
+    },
+    {
+      "target_tokens": 262144,
+      "prompt_tokens": 252887,
+      "completion_tokens": 256,
+      "ttft_ms": 44825.2,
+      "prefill_tps": 5641.6,
+      "decode_tps": 76.2,
+      "e2e_tps": 5.3,
+      "wall_s": 48.17,
+      "passkey_recalled": true,
+      "status": "ok"
+    },
+    {
+      "target_tokens": 500000,
+      "prompt_tokens": 491154,
+      "completion_tokens": 256,
+      "ttft_ms": 105554.7,
+      "prefill_tps": 4653.1,
+      "decode_tps": 62.3,
+      "e2e_tps": 2.3,
+      "wall_s": 109.647,
+      "passkey_recalled": true,
+      "status": "ok"
+    }
+  ]
+}
