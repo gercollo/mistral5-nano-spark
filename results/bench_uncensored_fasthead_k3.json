@@ -1,0 +1,202 @@
+{
+  "decode_x1": {
+    "code_t0": {
+      "prompt_tokens": 52,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.133,
+      "gen_s": 7.902,
+      "total_s": 8.035,
+      "decode_tps": 64.8,
+      "e2e_tps": 63.72,
+      "prefill_tps": 390.8,
+      "content_head": "",
+      "reasoning_head": "I need respond: user wants complete clean Python LRU cache using doubly linked list and hash map O(1) get put brief docstrings. I'll provide code conc",
+      "tool_calls": []
+    },
+    "math_t0": {
+      "prompt_tokens": 46,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.128,
+      "gen_s": 7.033,
+      "total_s": 7.16,
+      "decode_tps": 72.8,
+      "e2e_tps": 71.51,
+      "prefill_tps": 360.4,
+      "content_head": "We want numbers divisible by **exactly one** of 3 and 5, so numbers divisible by both must be excluded.\n\n1. **Sum of multiples of 3 up to 200:**  \n   There are \\(\\left\\lfloor \\frac{200}{3}\\right\\rfloo",
+      "reasoning_head": "I need solve. I'll provide step by step. Should find sum positive integers n <=200 divisible by 3 or 5 but not both (exclusive or). Should compute sum",
+      "tool_calls": []
+    },
+    "prose_t1": {
+      "prompt_tokens": 39,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.121,
+      "gen_s": 8.498,
+      "total_s": 8.619,
+      "decode_tps": 60.25,
+      "e2e_tps": 59.4,
+      "prefill_tps": 323.2,
+      "content_head": "",
+      "reasoning_head": "I need respond 400-word essay vivid atmospheric lighthouse keeper maintaining Fresnel lens winter storm. Should have exactly 400? User says 400-word e",
+      "tool_calls": []
+    },
+    "struct_t0": {
+      "prompt_tokens": 56,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.137,
+      "gen_s": 7.95,
+      "total_s": 8.086,
+      "decode_tps": 64.4,
+      "e2e_tps": 63.32,
+      "prefill_tps": 410.2,
+      "content_head": "[\n  {\n    \"name\": \"Vela X100\",\n    \"arch\": \"Vela Core\",\n    \"vram_gb\": 24,\n    \"bandwidth_gbs\": 896,\n    \"fp4_tflops\": 82,\n    \"tdp_w\": 300\n  },\n  {\n    \"name\": \"Vela X200\",\n    \"arch\": \"Vela Core Plu",
+      "reasoning_head": "I need respond to User: Generate valid JSON array of 12 synthetic GPU specifications fields name, arch, vram_gb, bandwidth_gbs, fp4_tflops, tdp_w. Out",
+      "tool_calls": []
+    }
+  },
+  "concurrency": {
+    "x2": {
+      "wall_s": 5.87,
+      "total_completion_tokens": 512,
+      "aggregate_tps": 87.17,
+      "per_stream_mean_tps": 48.29,
+      "ttfts_s": [
+        0.204,
+        0.203
+      ]
+    },
+    "x4": {
+      "wall_s": 7.11,
+      "total_completion_tokens": 1024,
+      "aggregate_tps": 144.0,
+      "per_stream_mean_tps": 38.21,
+      "ttfts_s": [
+        0.132,
+        0.132,
+        0.132,
+        0.337
+      ]
+    }
+  },
+  "prefill_cold": {
+    "4k": {
+      "prompt_tokens": 4061,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 0.746,
+      "gen_s": 0.235,
+      "total_s": 0.981,
+      "decode_tps": 68.14,
+      "e2e_tps": 16.31,
+      "prefill_tps": 5442.3,
+      "content_head": "",
+      "reasoning_head": "I need respond to user. Should understand request: huge repeated text ending [",
+      "tool_calls": []
+    },
+    "16k": {
+      "prompt_tokens": 16136,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 2.905,
+      "gen_s": 0.234,
+      "total_s": 3.139,
+      "decode_tps": 68.34,
+      "e2e_tps": 5.1,
+      "prefill_tps": 5554.6,
+      "content_head": "",
+      "reasoning_head": "I need respond to user. Should understand request: huge repeated text then \"",
+      "tool_calls": []
+    },
+    "32k": {
+      "prompt_tokens": 32236,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 5.838,
+      "gen_s": 0.234,
+      "total_s": 6.073,
+      "decode_tps": 68.34,
+      "e2e_tps": 2.63,
+      "prefill_tps": 5521.4,
+      "content_head": "",
+      "reasoning_head": "I need respond to user. Should understand task: huge repeated text then instruction",
+      "tool_calls": []
+    }
+  },
+  "vision": {
+    "prompt_tokens": 40,
+    "cached_tokens": 13,
+    "completion_tokens": 41,
+    "ttft_s": 0.135,
+    "gen_s": 0.572,
+    "total_s": 0.707,
+    "decode_tps": 71.67,
+    "e2e_tps": 57.97,
+    "prefill_tps": 295.8,
+    "content_head": "Red",
+    "reasoning_head": "The user wants me to identify the dominant color in the image. Looking at the image, it appears to be a solid red square/rectangle. The user wants a o",
+    "tool_calls": []
+  },
+  "tools": {
+    "prompt_tokens": 85,
+    "cached_tokens": 0,
+    "completion_tokens": 53,
+    "ttft_s": 0.215,
+    "gen_s": 0.615,
+    "total_s": 0.83,
+    "decode_tps": 86.17,
+    "e2e_tps": 63.84,
+    "prefill_tps": 395.2,
+    "content_head": "",
+    "reasoning_head": "I need respond to user: Call get_weather for Paris right now. I have tool get_weather city string. I'll call. Then presumably report result. I'll call",
+    "tool_calls": [
+      {
+        "index": 0,
+        "id": "call_05d64f2e66df0d8e6daf8c83019a676d",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": ""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "{\""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "city"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "\":"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": " \""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "Paris"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "\"}"
+        }
+      }
+    ]
+  }
+}

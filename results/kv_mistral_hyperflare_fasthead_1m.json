@@ -1,0 +1,20 @@
+{
+  "label": "mistral_hyperflare_fasthead_1m",
+  "model": "OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored",
+  "engine": "HyperFlare OPT2a+FastHead (GDP MXFP8 + LM_HEAD MXFP8 + 32K NVFP4 draft + MTP k=3)",
+  "configured_context": 1048576,
+  "gpu_mem_utilization": 0.87,
+  "kv_dtype_arch": "fp8_sparse_dsa_gdp_plus_host_prefix_7g",
+  "boot_ok": true,
+  "cold_boot_s": 21.7,
+  "weights_gib": 56.9,
+  "kv_cache_tokens": 4655040,
+  "kv_cache_gib_total": 28.21,
+  "host_prefix_cache_gib": 7.0,
+  "host_prefix_slots": 14918,
+  "shared_snapshot_slots": 654,
+  "kv_kb_per_token": 6.35,
+  "sessions_at_262k": 17.76,
+  "sessions_at_1m": 4.44,
+  "mem_available_mb_loaded": 15360
+}

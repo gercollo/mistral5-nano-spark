@@ -1,0 +1,12 @@
+# Native Flare/Helios runtime configuration for Blackfrost-Research/Nano-95B-A7B-DERISKED
+# Validated on 1x NVIDIA DGX Spark (GB10, sm_121, 128 GB UMA) with full 1M context.
+[memory]
+reserve = "8G"
+
+[server]
+# Raise checkpoint extra-work allowance from default 0.05 to 0.25 so Helios snapshots
+# the [SYSTEM_PROMPT] + [MODEL_SETTINGS] boundary on the very first cold request.
+# Measured impact on GB10:
+#   - 9.3K system prompt warm TTFT:  2,245 ms -> 141.4 ms (16x faster; 9,328/9,339 cached)
+#   - 16.5K system prompt warm TTFT: 3,849 ms -> 153.7 ms (25x faster; 16,459/16,467 cached)
+scheduler_checkpoint_extra_work_fraction = 0.25

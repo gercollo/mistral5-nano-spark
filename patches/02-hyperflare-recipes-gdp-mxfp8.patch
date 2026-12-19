@@ -1,0 +1,249 @@
+From 31aaba285e3362361d2b9dc915964b40181b2790 Mon Sep 17 00:00:00 2001
+From: sxuff <sxuff@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 16:34:04 +0100
+Subject: [PATCH] perf(mistral5): opt-in MISTRAL5_GDP_QUANT=mxfp8 for 32 GDP
+ projections
+
+---
+ .../recipes/mistral5/bootstrap.py             |  5 ++
+ .../recipes/mistral5/decoder.py               |  1 +
+ hyperflare_recipes/recipes/mistral5/gdp.py    | 53 +++++++++----
+ .../recipes/mistral5/weights.py               | 75 +++++++++++++++++--
+ 4 files changed, 111 insertions(+), 23 deletions(-)
+
+diff --git a/hyperflare_recipes/recipes/mistral5/bootstrap.py b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+index aa4bde9..ce080ab 100644
+--- a/hyperflare_recipes/recipes/mistral5/bootstrap.py
++++ b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+@@ -6,6 +6,8 @@
+ 
+ from __future__ import annotations
+ 
++import os
++
+ import hashlib
+ import json
+ from dataclasses import dataclass, field, replace
+@@ -1622,6 +1624,9 @@ def _prepare_rank_body(
+         forward_namespace: dict[str, object] = {}
+         if config.draft_head_quantization is not None:
+             forward_namespace["draft_head_quantization"] = config.draft_head_quantization
++        gdp_quant = os.environ.get("MISTRAL5_GDP_QUANT", "").strip().lower()
++        if gdp_quant:
++            forward_namespace["gdp_quantization"] = gdp_quant
+         tuning_identity = hashlib.sha256(json.dumps(tuning_payload, sort_keys=True).encode()).hexdigest()
+         identity = hashlib.sha256(
+             json.dumps({**tuning_payload, **forward_namespace}, sort_keys=True).encode()
+diff --git a/hyperflare_recipes/recipes/mistral5/decoder.py b/hyperflare_recipes/recipes/mistral5/decoder.py
+index 449061b..f263531 100644
+--- a/hyperflare_recipes/recipes/mistral5/decoder.py
++++ b/hyperflare_recipes/recipes/mistral5/decoder.py
+@@ -588,6 +588,7 @@ class PreparedMistral5Decoder:
+                     checkpoint_export=checkpoint_export,
+                     records=layer_rec,
+                     workspace=workspace,
++                    activation_mode=activation_mode,
+                     runtime=runtime,
+                     coordinator=coordinator,
+                 )
+diff --git a/hyperflare_recipes/recipes/mistral5/gdp.py b/hyperflare_recipes/recipes/mistral5/gdp.py
+index 82aa582..6352bae 100644
+--- a/hyperflare_recipes/recipes/mistral5/gdp.py
++++ b/hyperflare_recipes/recipes/mistral5/gdp.py
+@@ -21,7 +21,7 @@ from b12x.sequence.short_conv import short_conv_out
+ 
+ from hyperflare_recipes.components.collectives import PreparedAllReduce
+ from hyperflare_recipes.components.gated_norm import PreparedGatedRMSNorm
+-from hyperflare_recipes.components.linear import UnquantizedProjection
++from hyperflare_recipes.components.linear import QuantizedProjection, UnquantizedProjection
+ from hyperflare_recipes.components.recurrent import prepare_sequence_binding
+ from ignition.preparation.scratch import ScratchArena, planned_scratch, prime_owners
+ from ignition.preparation.tensor_metadata import record_numeric_tensor
+@@ -453,6 +453,7 @@ class PreparedGDP:
+         checkpoint_export: bool = False,
+         records: GDPRecords | None = None,
+         workspace: ScratchArena | torch.Tensor | None = None,
++        activation_mode: str = "auto",
+         runtime=None,
+         coordinator=None,
+     ) -> None:
+@@ -524,13 +525,24 @@ class PreparedGDP:
+         for tensor in (weights.conv1d, weights.A_log, weights.dt_bias, weights.o_norm):
+             record_numeric_tensor(tensor)
+ 
+-        self.proj_qkv_gate = UnquantizedProjection(
+-            source,
+-            weights.wqkv_gate,
+-            scratch.projected_qkv_gate,
+-            session=session,
+-            name=f"{name}.wqkv_gate",
+-        )
++        if isinstance(weights.wqkv_gate, torch.Tensor):
++            self.proj_qkv_gate = UnquantizedProjection(
++                source,
++                weights.wqkv_gate,
++                scratch.projected_qkv_gate,
++                session=session,
++                name=f"{name}.wqkv_gate",
++            )
++        else:
++            self.proj_qkv_gate = QuantizedProjection(
++                source,
++                weights.wqkv_gate,
++                scratch.projected_qkv_gate,
++                session=session,
++                name=f"{name}.wqkv_gate",
++                workspace=workspace,
++                activation_mode=activation_mode,
++            )
+         self.proj_decay_beta = UnquantizedProjection(
+             source,
+             weights.w_decay_beta,
+@@ -706,13 +718,24 @@ class PreparedGDP:
+             activation="silu",
+             norm_before_gate=False,
+         )
+-        self.proj_out = UnquantizedProjection(
+-            scratch.gated,
+-            weights.wo,
+-            scratch.output,
+-            session=session,
+-            name=f"{name}.wo",
+-        )
++        if isinstance(weights.wo, torch.Tensor):
++            self.proj_out = UnquantizedProjection(
++                scratch.gated,
++                weights.wo,
++                scratch.output,
++                session=session,
++                name=f"{name}.wo",
++            )
++        else:
++            self.proj_out = QuantizedProjection(
++                scratch.gated,
++                weights.wo,
++                scratch.output,
++                session=session,
++                name=f"{name}.wo",
++                workspace=workspace,
++                activation_mode=activation_mode,
++            )
+         self.all_reduce = (
+             PreparedAllReduce(
+                 scratch.output,
+diff --git a/hyperflare_recipes/recipes/mistral5/weights.py b/hyperflare_recipes/recipes/mistral5/weights.py
+index 54fe2a9..562aee8 100644
+--- a/hyperflare_recipes/recipes/mistral5/weights.py
++++ b/hyperflare_recipes/recipes/mistral5/weights.py
+@@ -5,6 +5,8 @@
+ 
+ from __future__ import annotations
+ 
++import os
++
+ from collections.abc import Mapping, Sequence
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -231,6 +233,46 @@ def quantize_bf16_with_qscale_to_mxfp8(
+     return packed
+ 
+ 
++
++def quantize_bf16_dynamic_to_mxfp8(
++    weight: torch.Tensor,
++    *,
++    allocate=None,
++    retain_scale_rows: bool = True,
++) -> MXFP8LinearWeight:
++    """Quantize a 2D CUDA BF16 weight matrix to MXFP8 using dynamic UE8M0 block-32 scales."""
++    from b12x.gemm.blockscaled import pack_weight
++    from b12x.quantization.mxfp8 import quantize_mxfp8_rows_torch
++
++    if weight.ndim != 2 or weight.dtype != torch.bfloat16 or not weight.is_cuda:
++        raise ValueError(f"Expected 2D CUDA BF16 weight, got {weight.dtype} {tuple(weight.shape)} on {weight.device}")
++    rows, cols = (int(d) for d in weight.shape)
++    if cols % 32 != 0:
++        raise ValueError(f"MXFP8 requires cols % 32 == 0, got {cols}")
++    block = quantize_mxfp8_rows_torch(weight.contiguous())
++    q_src = block.values
++    e_src = block.scale_rows.view(torch.uint8).reshape(rows, cols // 32)
++    if allocate is not None:
++        qweight = allocate((rows, cols), dtype=torch.float8_e4m3fn, device=weight.device)
++        qweight.copy_(q_src)
++        e8m0 = allocate((rows, cols // 32), dtype=torch.uint8, device=weight.device)
++        e8m0.copy_(e_src)
++    else:
++        qweight = q_src.contiguous()
++        e8m0 = e_src.contiguous()
++    packed = pack_weight(
++        qweight,
++        e8m0,
++        recipe="mxfp8",
++        allocate=allocate,
++        retain_scale_rows=retain_scale_rows,
++    )
++    for plane in (packed.weight.values, packed.weight.scale_rows, packed.weight.scale_mma):
++        if plane is not None:
++            record_numeric_tensor(plane)
++    return packed
++
++
+ @weight_container(("read_logit", "write_logit", "retention_logit"))
+ @dataclass(frozen=True)
+ class WideResidualWeights:
+@@ -246,9 +288,9 @@ class WideResidualWeights:
+ class GDPWeights:
+     """Rank-local BF16/FP32 weights for one Gated DeltaProduct linear-attention mixer."""
+ 
+-    wqkv_gate: torch.Tensor
++    wqkv_gate: MXFP8LinearWeight | torch.Tensor
+     w_decay_beta: torch.Tensor
+-    wo: torch.Tensor
++    wo: MXFP8LinearWeight | torch.Tensor
+     conv1d: torch.Tensor
+     A_log: torch.Tensor
+     dt_bias: torch.Tensor
+@@ -718,17 +760,34 @@ class Mistral5WeightLoader(DirectWeightLoader):
+         o_range = self.shard.partition(gdp.output_dim, alignment=gdp.v_head_dim)
+         beta_range = self.shard.partition(gdp.beta_dim, alignment=gdp.num_householder)
+ 
+-        wqkv_gate = self.load_bf16_linear_group(
+-            (f"{attn}.wq", f"{attn}.wk", f"{attn}.wv", f"{attn}.wo_gate"),
+-            row_ranges=(q_range, k_range, v_range, o_range),
+-            temporary=temporary,
+-        )
++        gdp_quant = os.environ.get("MISTRAL5_GDP_QUANT", "").strip().lower()
++        if gdp_quant == "mxfp8":
++            alloc = None if temporary else persistent_empty
++            wqkv_gate_bf16 = self.load_bf16_linear_group(
++                (f"{attn}.wq", f"{attn}.wk", f"{attn}.wv", f"{attn}.wo_gate"),
++                row_ranges=(q_range, k_range, v_range, o_range),
++                temporary=True,
++            )
++            wqkv_gate = quantize_bf16_dynamic_to_mxfp8(wqkv_gate_bf16, allocate=alloc, retain_scale_rows=True)
++            del wqkv_gate_bf16
++        else:
++            wqkv_gate = self.load_bf16_linear_group(
++                (f"{attn}.wq", f"{attn}.wk", f"{attn}.wv", f"{attn}.wo_gate"),
++                row_ranges=(q_range, k_range, v_range, o_range),
++                temporary=temporary,
++            )
+         w_decay_beta = self.load_bf16_linear_group(
+             (f"{attn}.w_decay", f"{attn}.w_beta"),
+             row_ranges=(head_range, beta_range),
+             temporary=temporary,
+         )
+-        wo = self.load_bf16_linear(f"{attn}.wo", columns=o_range, temporary=temporary)
++        if gdp_quant == "mxfp8":
++            alloc = None if temporary else persistent_empty
++            wo_bf16 = self.load_bf16_linear(f"{attn}.wo", columns=o_range, temporary=True)
++            wo = quantize_bf16_dynamic_to_mxfp8(wo_bf16, allocate=alloc, retain_scale_rows=True)
++            del wo_bf16
++        else:
++            wo = self.load_bf16_linear(f"{attn}.wo", columns=o_range, temporary=temporary)
+         conv1d = self.load_bf16_linear_group(
+             (f"{attn}.q_conv1d", f"{attn}.k_conv1d", f"{attn}.v_conv1d"),
+             row_ranges=(q_range, k_range, v_range),
+-- 
+2.43.0
+

@@ -1,0 +1,21 @@
+Mistral 5 Nano HyperFlare FastHead Recipe for Single DGX Spark (GB10 / SM121)
+
+This repository contains no model weights. It builds on and credits:
+
+- Mistral AI & NVIDIA for Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview,
+  Mistral 5 Ecosystem Open-Weight License).
+- NVIDIA/hyperflare-inference (Apache-2.0) for the pure-Rust Flare runtime and
+  Ignition AOT exporter.
+- local-inference-lab/hyperflare-recipes and local-inference-lab/flashinfer
+  (Apache-2.0), plus k3wio's Mistral 5 / b12x SM120 optimization PRs
+  (#522, #524, #527, #591, #592, #593, #594).
+- sxuff/mistral5-nano-single-spark (MIT) for patches 02 (GDP MXFP8) and
+  03 (MTP k<=7) and the bench_nano.py harness.
+- sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark (Apache-2.0) for the
+  frequency-ranked 32,768-token Tekken draft vocabulary table
+  (tuning/draft-vocab-32768.json).
+- Blackfrost-Research/NemoChonk-Nano-95B-A7B-Preview-Derisked for the
+  DGX Spark Flare prefix-checkpoint tuning config
+  (config/flare-dgx-spark.toml).
+- OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored for the native MXFP4/MXFP8
+  abliterated checkpoint tested in the benchmark receipts.

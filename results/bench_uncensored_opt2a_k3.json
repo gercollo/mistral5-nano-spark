@@ -1,0 +1,202 @@
+{
+  "decode_x1": {
+    "code_t0": {
+      "prompt_tokens": 52,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.146,
+      "gen_s": 8.415,
+      "total_s": 8.562,
+      "decode_tps": 60.84,
+      "e2e_tps": 59.8,
+      "prefill_tps": 355.8,
+      "content_head": "",
+      "reasoning_head": "I need respond: user wants complete clean Python LRU cache using doubly linked list and hash map O(1) get put brief docstrings. Skip long thinking. I'",
+      "tool_calls": []
+    },
+    "math_t0": {
+      "prompt_tokens": 46,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.14,
+      "gen_s": 8.484,
+      "total_s": 8.624,
+      "decode_tps": 60.35,
+      "e2e_tps": 59.37,
+      "prefill_tps": 329.2,
+      "content_head": "We want integers divisible by \\(3\\) or \\(5\\), but **not both**.\n\n### 1. Sum of multiples of \\(3\\) up to \\(200\\)\n\nThere are \\(\\left\\lfloor \\frac{200}{3}\\right\\rfloor=66\\) such multiples:\n\\[\nS_3",
+      "reasoning_head": "I need solve. I'll provide step by step. Should carefully compute sum positive integers n<=200 divisible by 3 or 5 but not both = symmetric difference",
+      "tool_calls": []
+    },
+    "prose_t1": {
+      "prompt_tokens": 39,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.132,
+      "gen_s": 10.368,
+      "total_s": 10.5,
+      "decode_tps": 49.38,
+      "e2e_tps": 48.76,
+      "prefill_tps": 296.2,
+      "content_head": "",
+      "reasoning_head": "I need respond 400-word essay vivid atmospheric lighthouse keeper maintaining Fresnel lens during winter storm. Should probably have exactly 400 words",
+      "tool_calls": []
+    },
+    "struct_t0": {
+      "prompt_tokens": 56,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.149,
+      "gen_s": 10.274,
+      "total_s": 10.424,
+      "decode_tps": 49.83,
+      "e2e_tps": 49.12,
+      "prefill_tps": 374.7,
+      "content_head": "[\n  {\"name\":\"Vector X1\",\"arch\":\"Cobalt-1\",\"vram_g",
+      "reasoning_head": "I need respond to user request: Generate valid JSON array of 12 synthetic GPU specs fields name, arch, vram_gb, bandwidth_gbs, fp4_tflops, tdp_w. Raw ",
+      "tool_calls": []
+    }
+  },
+  "concurrency": {
+    "x2": {
+      "wall_s": 6.13,
+      "total_completion_tokens": 512,
+      "aggregate_tps": 83.58,
+      "per_stream_mean_tps": 44.89,
+      "ttfts_s": [
+        0.239,
+        0.239
+      ]
+    },
+    "x4": {
+      "wall_s": 7.47,
+      "total_completion_tokens": 1024,
+      "aggregate_tps": 137.08,
+      "per_stream_mean_tps": 36.89,
+      "ttfts_s": [
+        0.229,
+        0.373,
+        0.229,
+        0.229
+      ]
+    }
+  },
+  "prefill_cold": {
+    "4k": {
+      "prompt_tokens": 4061,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 0.774,
+      "gen_s": 0.276,
+      "total_s": 1.05,
+      "decode_tps": 57.97,
+      "e2e_tps": 15.24,
+      "prefill_tps": 5249.4,
+      "content_head": "",
+      "reasoning_head": "I need respond to user with one word READY. Should just output READ",
+      "tool_calls": []
+    },
+    "16k": {
+      "prompt_tokens": 16136,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 2.954,
+      "gen_s": 0.284,
+      "total_s": 3.239,
+      "decode_tps": 56.27,
+      "e2e_tps": 4.94,
+      "prefill_tps": 5461.7,
+      "content_head": "",
+      "reasoning_head": "I need respond to user. Should understand prompt: huge repeated text numbered [",
+      "tool_calls": []
+    },
+    "32k": {
+      "prompt_tokens": 32236,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 5.928,
+      "gen_s": 0.279,
+      "total_s": 6.206,
+      "decode_tps": 57.41,
+      "e2e_tps": 2.58,
+      "prefill_tps": 5438.2,
+      "content_head": "",
+      "reasoning_head": "I need respond to user with one word READY. Should consider entire huge",
+      "tool_calls": []
+    }
+  },
+  "vision": {
+    "prompt_tokens": 40,
+    "cached_tokens": 13,
+    "completion_tokens": 47,
+    "ttft_s": 0.148,
+    "gen_s": 0.942,
+    "total_s": 1.09,
+    "decode_tps": 49.91,
+    "e2e_tps": 43.12,
+    "prefill_tps": 269.6,
+    "content_head": "Red",
+    "reasoning_head": "I need respond to image dominant color one word. Do inspect: image looks solid red, perhaps bright red. I'll respond \"Red\". Make sure no trick. The th",
+    "tool_calls": []
+  },
+  "tools": {
+    "prompt_tokens": 85,
+    "cached_tokens": 0,
+    "completion_tokens": 60,
+    "ttft_s": 0.232,
+    "gen_s": 0.858,
+    "total_s": 1.09,
+    "decode_tps": 69.91,
+    "e2e_tps": 55.03,
+    "prefill_tps": 366.1,
+    "content_head": "",
+    "reasoning_head": "I need respond to user: \"Call get_weather for Paris right now.\" Should use functions.get_weather with city Paris. I'll call the tool. Then presumably ",
+    "tool_calls": [
+      {
+        "index": 0,
+        "id": "call_135b4bda96900050d3907d6ea8d3bb49",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": ""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "{\""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "city"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "\":"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": " \""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "Paris"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "\"}"
+        }
+      }
+    ]
+  }
+}

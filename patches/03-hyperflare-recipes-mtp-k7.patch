@@ -1,0 +1,42 @@
+From f75921c3d0d25eba9c78e6269fa1bb247551bb05 Mon Sep 17 00:00:00 2001
+From: sxuff <sxuff@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 17:50:49 +0100
+Subject: [PATCH] perf(mistral5): unlock max_draft_tokens=7 for deep
+ autoregressive MTP
+
+---
+ hyperflare_recipes/recipes/mistral5/bootstrap.py | 4 ++--
+ hyperflare_recipes/recipes/mistral5/recipe.py    | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/hyperflare_recipes/recipes/mistral5/bootstrap.py b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+index ce080ab..25ade25 100644
+--- a/hyperflare_recipes/recipes/mistral5/bootstrap.py
++++ b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+@@ -210,8 +210,8 @@ class PreparationConfig(BasePreparationConfig):
+             )
+         if self.draft_head_quantization is not None and not self.mtp:
+             raise ValueError("--draft-head-quantization requires enabled MTP speculation with positive draft depth")
+-        if self.mtp and max(self.speculative_widths) > 4:
+-            raise ValueError("Mistral 5 MTP verification supports at most three draft tokens (width <= 4)")
++        if self.mtp and max(self.speculative_widths) > 8:
++            raise ValueError("Mistral 5 MTP verification supports at most seven draft tokens (width <= 8)")
+         if self.speculative_fixed_width is not None and (
+             type(self.speculative_fixed_width) is not int
+             or self.speculative_fixed_width not in self.speculative_widths
+diff --git a/hyperflare_recipes/recipes/mistral5/recipe.py b/hyperflare_recipes/recipes/mistral5/recipe.py
+index 95eba66..6984c71 100644
+--- a/hyperflare_recipes/recipes/mistral5/recipe.py
++++ b/hyperflare_recipes/recipes/mistral5/recipe.py
+@@ -208,7 +208,7 @@ RECIPE = Recipe(
+         prefill_chunk=4096,
+         speculation=SpeculationParameters(
+             draft_tokens=3,
+-            max_draft_tokens=3,
++            max_draft_tokens=7,
+             token_capacity=64,
+         ),
+         vision=VisionParameters(),
+-- 
+2.43.0
+

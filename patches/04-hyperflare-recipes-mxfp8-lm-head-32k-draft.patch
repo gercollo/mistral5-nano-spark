@@ -1,0 +1,266 @@
+From 869f3e975b776ae8f0d60f9a3b89544c645ef906 Mon Sep 17 00:00:00 2001
+From: jpegmorgan <71035026+gercollo@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 13:04:50 +0000
+Subject: [PATCH] perf(mistral5): opt-in MISTRAL5_LM_HEAD_QUANT=mxfp8 and
+ MISTRAL5_DRAFT_VOCAB_FILE 32K draft head
+
+---
+ .../recipes/mistral5/bootstrap.py             | 23 +++++-
+ .../recipes/mistral5/decoder.py               | 12 +++
+ .../recipes/mistral5/weights.py               | 82 +++++++++++++++++--
+ 3 files changed, 108 insertions(+), 9 deletions(-)
+
+diff --git a/hyperflare_recipes/recipes/mistral5/bootstrap.py b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+index 7849a867..1a55bb5a 100644
+--- a/hyperflare_recipes/recipes/mistral5/bootstrap.py
++++ b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+@@ -292,7 +292,7 @@ class _ResumeWeights:
+     """Adapter exposing ``shard`` and ``head`` to shared ``PreparedResume``."""
+ 
+     shard: TensorParallelShard
+-    head: torch.Tensor
++    head: object
+ 
+ 
+ class _Mistral5Maintenance:
+@@ -1148,6 +1148,17 @@ class _PreparedSpeculativeRound:
+ 
+         d.run_full(compute_logits=True)
+         assert d.logits is not None
++        draft_vocab_ids = self.ctx.weights.mtp.draft_vocab_ids if self.ctx.weights.mtp is not None else None
++        if draft_vocab_ids is not None:
++            vocab = self.ctx.requests.vocab_size
++            full_logits = torch.full(
++                (b, vocab),
++                float("-inf"),
++                dtype=d.logits.dtype,
++                device=d.logits.device,
++            )
++            full_logits.scatter_(1, draft_vocab_ids.unsqueeze(0).expand(b, -1), d.logits[:b])
++            return d.output_hidden[:b].clone(), full_logits
+         if mtp.vocab_all_gather is not None:
+             full_logits = mtp.vocab_all_gather(d.logits, mtp.full_logits_buffer(d.rows))
+         else:
+@@ -1635,6 +1646,13 @@ def _prepare_rank_body(
+         gdp_quant = os.environ.get("MISTRAL5_GDP_QUANT", "").strip().lower()
+         if gdp_quant:
+             forward_namespace["gdp_quantization"] = gdp_quant
++        lm_head_quant = os.environ.get("MISTRAL5_LM_HEAD_QUANT", "").strip().lower()
++        if lm_head_quant and lm_head_quant not in ("off", "bf16", "none"):
++            forward_namespace["lm_head_quantization"] = lm_head_quant
++        draft_vocab_file = os.environ.get("MISTRAL5_DRAFT_VOCAB_FILE", "").strip()
++        if draft_vocab_file:
++            dv_hash = hashlib.sha256(Path(draft_vocab_file).read_bytes()).hexdigest()[:12]
++            forward_namespace["draft_vocab"] = dv_hash
+         tuning_identity = hashlib.sha256(json.dumps(tuning_payload, sort_keys=True).encode()).hexdigest()
+         identity = hashlib.sha256(
+             json.dumps({**tuning_payload, **forward_namespace}, sort_keys=True).encode()
+@@ -1813,6 +1831,7 @@ def _prepare_rank_body(
+             )
+             cleanup.decoders.append(decoder)
+             zero_scratch_tensors.extend(_decoder_scratch_tensors(decoder.scratch))
++            zero_scratch_tensors.extend(decoder.lm_head_scratch_tensors())
+             batch = _Mistral5Batch(
+                 inputs,
+                 requests,
+@@ -1875,6 +1894,7 @@ def _prepare_rank_body(
+                     decode_decoders[b_cap] = decoder
+                     cleanup.decoders.append(decoder)
+                     zero_scratch_tensors.extend(_decoder_scratch_tensors(decoder.scratch))
++                    zero_scratch_tensors.extend(decoder.lm_head_scratch_tensors())
+                     batch = _Mistral5Batch(
+                         inputs,
+                         requests,
+@@ -1906,6 +1926,7 @@ def _prepare_rank_body(
+                 speculative_rounds.append(round_op)
+                 cleanup.decoders.append(round_op.verify_decoder)
+                 zero_scratch_tensors.extend(_decoder_scratch_tensors(round_op.verify_decoder.scratch))
++                zero_scratch_tensors.extend(round_op.verify_decoder.lm_head_scratch_tensors())
+                 zero_scratch_tensors.extend(
+                     (
+                         round_op.gdp_records.delta_cache,
+diff --git a/hyperflare_recipes/recipes/mistral5/decoder.py b/hyperflare_recipes/recipes/mistral5/decoder.py
+index f1535fad..3397c971 100644
+--- a/hyperflare_recipes/recipes/mistral5/decoder.py
++++ b/hyperflare_recipes/recipes/mistral5/decoder.py
+@@ -809,10 +809,22 @@ class PreparedMistral5Decoder:
+                 runtime=vocab_rt,
+                 session=session,
+                 coordinator=coordinator,
++                workspace=workspace,
+                 name=f"{name}.lm_head",
+                 gather=self.world_size > 1,
+             )
+ 
++    def lm_head_scratch_tensors(self) -> tuple[torch.Tensor, ...]:
++        """Return any internal BF16 scratch tensor allocated by a quantized lm_head."""
++        if self.lm_head is None:
++            return ()
++        proj = getattr(self.lm_head, "projection", None)
++        inner = getattr(proj, "projection", None)
++        out = getattr(inner, "output", None)
++        if isinstance(out, torch.Tensor) and out.is_cuda:
++            return (out,)
++        return ()
++
+     def commit_gdp_speculation(
+         self,
+         *,
+diff --git a/hyperflare_recipes/recipes/mistral5/weights.py b/hyperflare_recipes/recipes/mistral5/weights.py
+index 562aee8f..599b3292 100644
+--- a/hyperflare_recipes/recipes/mistral5/weights.py
++++ b/hyperflare_recipes/recipes/mistral5/weights.py
+@@ -5,6 +5,7 @@
+ 
+ from __future__ import annotations
+ 
++import json
+ import os
+ 
+ from collections.abc import Mapping, Sequence
+@@ -391,6 +392,7 @@ class BlockWeights:
+     "ffn_norm",
+     "ffn",
+     "draft_head",
++    "draft_vocab_ids",
+ ))
+ @dataclass(frozen=True)
+ class MTPWeights:
+@@ -406,21 +408,71 @@ class MTPWeights:
+     ffn: LatentMoEWeights | UngatedMLPWeights
+     # Optional quantized proposal vocabulary head; None reuses target BF16 lm_head.
+     draft_head: object | None = None
++    # Optional reduced-vocabulary token ID table [draft_vocab] mapping draft rows -> full vocab IDs.
++    draft_vocab_ids: torch.Tensor | None = None
+ 
+ 
+-def _quantize_draft_head(lm_head: torch.Tensor, fmt: str | None) -> object | None:
+-    """Quantize a rank-local BF16 vocabulary head shard for MTP draft proposals."""
+-    if fmt is None:
++def _load_draft_vocab_ids(
++    device: torch.device | str,
++    vocab_size: int,
++    shard: TensorParallelShard,
++) -> torch.Tensor | None:
++    """Load optional MISTRAL5_DRAFT_VOCAB_FILE JSON list of unique token IDs onto device."""
++    path = os.environ.get("MISTRAL5_DRAFT_VOCAB_FILE", "").strip()
++    if not path:
++        return None
++    if shard.world_size != 1:
++        raise ValueError("MISTRAL5_DRAFT_VOCAB_FILE currently supports TP=1 only")
++    raw = json.loads(Path(path).read_text(encoding="utf-8"))
++    if not isinstance(raw, list) or not raw:
++        raise ValueError(f"MISTRAL5_DRAFT_VOCAB_FILE must contain a non-empty JSON list: {path}")
++    ids = [int(x) for x in raw]
++    if len(ids) % 64 != 0:
++        raise ValueError(f"draft vocab size must be a multiple of 64, got {len(ids)}")
++    if len(set(ids)) != len(ids):
++        raise ValueError("MISTRAL5_DRAFT_VOCAB_FILE contains duplicate token IDs")
++    if min(ids) < 0 or max(ids) >= vocab_size:
++        raise ValueError(f"draft vocab token IDs must be in [0, {vocab_size})")
++    cpu = torch.tensor(ids, dtype=torch.int64)
++    out = persistent_empty((len(ids),), dtype=torch.int64, device=device)
++    out.copy_(cpu)
++    return out
++
++
++def _quantize_draft_head(
++    lm_head: torch.Tensor,
++    fmt: str | None,
++    *,
++    draft_vocab_ids: torch.Tensor | None = None,
++) -> object | None:
++    """Quantize a rank-local BF16 vocabulary head shard (optionally row-sliced) for MTP draft proposals."""
++    if fmt is None and draft_vocab_ids is None:
+         return None
++    src = lm_head if draft_vocab_ids is None else lm_head.index_select(0, draft_vocab_ids).contiguous()
++    if fmt is None:
++        out = persistent_empty(src.shape, dtype=src.dtype, device=src.device)
++        out.copy_(src)
++        return out
+     from hyperflare_recipes.components.vocabulary import mxfp8_draft_head, nvfp4_draft_head
+ 
+     if fmt == "nvfp4":
+-        return nvfp4_draft_head(lm_head)
++        return nvfp4_draft_head(src)
+     if fmt == "mxfp8":
+-        return mxfp8_draft_head(lm_head)
++        return mxfp8_draft_head(src)
+     raise ValueError(f"draft_head_quantization must be None, 'nvfp4', or 'mxfp8', got {fmt!r}")
+ 
+ 
++def _quantize_lm_head(lm_head: torch.Tensor) -> object:
++    """Optionally quantize target BF16 lm_head via MISTRAL5_LM_HEAD_QUANT=mxfp8."""
++    fmt = os.environ.get("MISTRAL5_LM_HEAD_QUANT", "").strip().lower()
++    if fmt in ("", "off", "bf16", "none"):
++        return lm_head
++    if fmt == "mxfp8":
++        from hyperflare_recipes.components.vocabulary import mxfp8_draft_head
++        return mxfp8_draft_head(lm_head)
++    raise ValueError(f"MISTRAL5_LM_HEAD_QUANT must be off/bf16 or mxfp8, got {fmt!r}")
++
++
+ @dataclass(frozen=True)
+ class Mistral5Weights:
+     """Complete rank-local text + MTP weights loaded onto one CUDA device."""
+@@ -430,7 +482,7 @@ class Mistral5Weights:
+     embedding: torch.Tensor
+     readout_logit: torch.Tensor
+     norm: torch.Tensor
+-    lm_head: torch.Tensor
++    lm_head: object
+     blocks: tuple[BlockWeights, ...]
+     mtp: MTPWeights | None
+     allocated_bytes: int
+@@ -464,20 +516,32 @@ class Mistral5Weights:
+         ) as loader:
+             embedding = loader.load_embeddings()
+             readout_logit, norm = loader.load_readout()
+-            lm_head = loader.load_lm_head()
++            lm_head_bf16 = loader.load_lm_head()
+             blocks = tuple(
+                 loader.load_block(block.block_idx, prepare_b12x=prepare_b12x_moe)
+                 for block in manifest.config.blocks
+             )
++            draft_vocab_ids = (
++                _load_draft_vocab_ids(device, manifest.config.vocab_size, shard)
++                if load_mtp
++                else None
++            )
+             mtp = (
+                 loader.load_mtp(
+                     0,
+                     prepare_b12x=prepare_b12x_moe,
+-                    draft_head=_quantize_draft_head(lm_head, draft_head_quantization),
++                    draft_head=_quantize_draft_head(
++                        lm_head_bf16,
++                        draft_head_quantization,
++                        draft_vocab_ids=draft_vocab_ids,
++                    ),
++                    draft_vocab_ids=draft_vocab_ids,
+                 )
+                 if load_mtp
+                 else None
+             )
++            lm_head = _quantize_lm_head(lm_head_bf16)
++            del lm_head_bf16
+         return cls(
+             config=manifest.config,
+             shard=shard,
+@@ -1089,6 +1153,7 @@ class Mistral5WeightLoader(DirectWeightLoader):
+         expert_ids: Sequence[int] | None = None,
+         prepare_b12x: bool = True,
+         draft_head: object | None = None,
++        draft_vocab_ids: torch.Tensor | None = None,
+         temporary: bool = False,
+     ) -> MTPWeights:
+         """Load the 1-layer Mistral 5 MTP drafter weights."""
+@@ -1137,4 +1202,5 @@ class Mistral5WeightLoader(DirectWeightLoader):
+             ffn_norm=ffn_norm,
+             ffn=ffn,
+             draft_head=draft_head,
++            draft_vocab_ids=draft_vocab_ids,
+         )
+-- 
+2.43.0
+

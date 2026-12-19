@@ -1,0 +1,202 @@
+{
+  "decode_x1": {
+    "code_t0": {
+      "prompt_tokens": 52,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.144,
+      "gen_s": 8.682,
+      "total_s": 8.826,
+      "decode_tps": 58.98,
+      "e2e_tps": 58.01,
+      "prefill_tps": 361.4,
+      "content_head": "",
+      "reasoning_head": "I need respond to user wants complete clean Python LRU cache implementation using doubly linked list and hash map O(1) get put brief docstrings. Skip ",
+      "tool_calls": []
+    },
+    "math_t0": {
+      "prompt_tokens": 46,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.141,
+      "gen_s": 8.758,
+      "total_s": 8.899,
+      "decode_tps": 58.46,
+      "e2e_tps": 57.53,
+      "prefill_tps": 326.3,
+      "content_head": "",
+      "reasoning_head": "I need solve. I'll provide step by step. Should carefully compute sum n<=200 divisible by 3 xor 5. I'll calculate inclusion-exclusion sums.\n\nSum multi",
+      "tool_calls": []
+    },
+    "prose_t1": {
+      "prompt_tokens": 39,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.131,
+      "gen_s": 9.904,
+      "total_s": 10.035,
+      "decode_tps": 51.69,
+      "e2e_tps": 51.02,
+      "prefill_tps": 297.7,
+      "content_head": "",
+      "reasoning_head": "I need respond 400-word vivid atmospheric essay about lighthouse keeper maintaining Fresnel lens during winter storm. Should have exactly 400 words? U",
+      "tool_calls": []
+    },
+    "struct_t0": {
+      "prompt_tokens": 56,
+      "cached_tokens": 13,
+      "completion_tokens": 512,
+      "ttft_s": 0.147,
+      "gen_s": 10.551,
+      "total_s": 10.698,
+      "decode_tps": 48.52,
+      "e2e_tps": 47.86,
+      "prefill_tps": 380.9,
+      "content_head": "[\n  {\n    \"name\": \"Vertex S100\",\n    \"arch\": \"Vulcan-X\",\n    \"vram_gb\": 16,\n   ",
+      "reasoning_head": "I need respond to user: Generate valid JSON array of 12 synthetic GPU specifications fields name, arch, vram_gb, bandwidth_gbs, fp4_tflops, tdp_w. Out",
+      "tool_calls": []
+    }
+  },
+  "concurrency": {
+    "x2": {
+      "wall_s": 6.56,
+      "total_completion_tokens": 512,
+      "aggregate_tps": 78.05,
+      "per_stream_mean_tps": 42.78,
+      "ttfts_s": [
+        0.219,
+        0.219
+      ]
+    },
+    "x4": {
+      "wall_s": 8.0,
+      "total_completion_tokens": 1024,
+      "aggregate_tps": 127.96,
+      "per_stream_mean_tps": 33.56,
+      "ttfts_s": [
+        0.147,
+        0.146,
+        0.146,
+        0.36
+      ]
+    }
+  },
+  "prefill_cold": {
+    "4k": {
+      "prompt_tokens": 4061,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 0.763,
+      "gen_s": 0.174,
+      "total_s": 0.937,
+      "decode_tps": 92.19,
+      "e2e_tps": 17.08,
+      "prefill_tps": 5320.0,
+      "content_head": "",
+      "reasoning_head": "I need respond to User with one word READY. Should examine instructions:",
+      "tool_calls": []
+    },
+    "16k": {
+      "prompt_tokens": 16136,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 2.922,
+      "gen_s": 0.21,
+      "total_s": 3.133,
+      "decode_tps": 76.01,
+      "e2e_tps": 5.11,
+      "prefill_tps": 5521.3,
+      "content_head": "",
+      "reasoning_head": "I need respond to User's instruction: long repetitive text then \"Answer with",
+      "tool_calls": []
+    },
+    "32k": {
+      "prompt_tokens": 32236,
+      "cached_tokens": 13,
+      "completion_tokens": 16,
+      "ttft_s": 5.875,
+      "gen_s": 0.319,
+      "total_s": 6.194,
+      "decode_tps": 50.14,
+      "e2e_tps": 2.58,
+      "prefill_tps": 5486.9,
+      "content_head": "",
+      "reasoning_head": "I need respond to user one word READY. Should inspect huge repeated text",
+      "tool_calls": []
+    }
+  },
+  "vision": {
+    "prompt_tokens": 40,
+    "cached_tokens": 13,
+    "completion_tokens": 64,
+    "ttft_s": 0.147,
+    "gen_s": 1.335,
+    "total_s": 1.481,
+    "decode_tps": 47.96,
+    "e2e_tps": 43.2,
+    "prefill_tps": 272.3,
+    "content_head": "",
+    "reasoning_head": "I need respond to image dominant color one word. Should inspect visually: image appears white background with top maybe tiny pale line? Should determi",
+    "tool_calls": []
+  },
+  "tools": {
+    "prompt_tokens": 85,
+    "cached_tokens": 0,
+    "completion_tokens": 42,
+    "ttft_s": 0.229,
+    "gen_s": 0.783,
+    "total_s": 1.012,
+    "decode_tps": 53.63,
+    "e2e_tps": 41.51,
+    "prefill_tps": 371.6,
+    "content_head": "",
+    "reasoning_head": "I need to call the weather tool for Paris. Should have no extra? User explicitly call get_weather. I should call the tool.",
+    "tool_calls": [
+      {
+        "index": 0,
+        "id": "call_dc2a0906df9fa87012d83c06783ec2ec",
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "arguments": ""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "{\""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "city"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "\":"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": " \""
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "Paris"
+        }
+      },
+      {
+        "index": 0,
+        "function": {
+          "arguments": "\"}"
+        }
+      }
+    ]
+  }
+}
