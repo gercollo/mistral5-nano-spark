@@ -16,8 +16,8 @@ Published benchmark datasets on Hugging Face:
 Prerequisites: DGX Spark (GB10, Ubuntu 24.04 arm64, Driver 580+ / CUDA 13.0+, Docker with NVIDIA runtime, ~60 GB NVMe for source weights only — no extra exported core):
 
 ```bash
-git clone https://github.com/gercollo/mistral5-nano-hyperflare-spark.git
-cd mistral5-nano-hyperflare-spark
+git clone https://github.com/gercollo/mistral5-nano-spark.git
+cd mistral5-nano-spark
 
 # 1. Build Sparkles M5 binaries with the CUDA 13.0 PTX 8.8 compatibility patch (~45 s)
 ./scripts/build-sparkles.sh
