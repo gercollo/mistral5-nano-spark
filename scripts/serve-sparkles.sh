@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Serve any native MXFP4/MXFP8 Mistral 5 Nano checkpoint directly via Sparkles (--arch m5)
+# Serve any native MXFP4/MXFP8 Mistral 5 Nano checkpoint directly via Sparkles W21A (--arch m5)
 # with zero export step, zero Docker at runtime, 1M VMM paged FP8 KV, Pixtral FP8 vision,
-# and adaptive MTP k<=7.
+# adaptive MTP k<=7, and 32 in-VRAM prefix checkpoints.
+# Note: --kv-disk-dir is intentionally omitted because periodic .skv spills throttle
+# long cold prefills (248K prefill dropped from 6,081 to 1,959 tok/s when enabled).
 
 SPARKLES_DIR="${SPARKLES_DIR:-$HOME/sparkles}"
 MODEL_DIR="${MODEL_DIR:-$HOME/models/NemoChonk-Nano-95B-A7B-Preview}"
 SERVED_MODEL_NAME="${SERVED_MODEL_NAME:-NemoChonk-Nano-95B-A7B}"
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8000}"
-DENSE_MODE="${DENSE_MODE:-nvfp4}"   # nvfp4 (fastest) or fp8 (native MXFP8 trunk)
-MAX_BATCH="${MAX_BATCH:-8}"
+DENSE_MODE="${DENSE_MODE:-auto}"          # auto = Wave 20.1 NVFP4+MXFP8 prefill; fp8 = MXFP8 decode
+MAX_BATCH="${MAX_BATCH:-16}"
 MAX_CTX="${MAX_CTX:-1048576}"
+PREFIX_SLOTS="${PREFIX_SLOTS:-32}"
 
 if [[ ! -f "$MODEL_DIR/params.json" ]]; then
   echo "Model directory missing params.json: $MODEL_DIR" >&2
@@ -43,4 +46,5 @@ exec "$SPARKLES_DIR/build/sparkles_server" \
   --dense-mode "$DENSE_MODE" \
   --vision-fp8 \
   --max-batch "$MAX_BATCH" \
-  --max-ctx "$MAX_CTX"
+  --max-ctx "$MAX_CTX" \
+  --prefix-cache-slots "$PREFIX_SLOTS"

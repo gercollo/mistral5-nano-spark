@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Build devteapot/Sparkles (--arch m5) for DGX Spark GB10 (sm_121a) on Driver 580 / CUDA 13.0.
-# Applies patches/01-sparkles-cuda130-ptx88-compat.patch (38-site PTX 8.8 polyfill for
+# Applies patches/01-sparkles-cuda130-ptx88-compat.patch (45-site PTX 8.8 polyfill for
 # cvt.rn.bf16x2.e4m3x2 / cvt.rn.bf16x2.e2m1x2) and compiles natively against CUDA 13.0 inside
 # the builder container; the resulting binaries run directly on the Spark host without Docker.
 
@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 IMAGE="${BUILDER_IMAGE:-mistral5-hyperflare-builder:latest}"
 CUDA_HOME_IN_CONTAINER="${CUDA_HOME_IN_CONTAINER:-/usr/local/cuda-13.0}"
-SPARKLES_COMMIT="${SPARKLES_COMMIT:-318a697}"
+SPARKLES_COMMIT="${SPARKLES_COMMIT:-d25a4b0}"
 
 echo "[1/3] Ensuring builder image ($IMAGE)..."
 docker build -t "$IMAGE" "$REPO_DIR/docker"
@@ -30,7 +30,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -w "$SPARKLES_DIR" \
   --entrypoint bash "$IMAGE" -c "
     set -euo pipefail
-    make -j\$(nproc) CUDA_HOME='$CUDA_HOME_IN_CONTAINER' ENABLE_QWEN4=0 ENABLE_INKLING2=0 ENABLE_M5=1 all
+    make -j\$(nproc) CUDA_HOME='$CUDA_HOME_IN_CONTAINER' ENABLE_QWEN4=0 ENABLE_INKLING2=0 ENABLE_GLIMMER=0 ENABLE_M5=1 all
   "
 
 ls -lh "$SPARKLES_DIR/build/sparkles_server" "$SPARKLES_DIR/build/m5_engine"
