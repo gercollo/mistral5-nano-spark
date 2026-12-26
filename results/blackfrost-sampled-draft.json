@@ -1,0 +1,212 @@
+{
+  "control": [
+    {
+      "case": 1,
+      "seed": 42,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 57.75579665694386,
+      "tps": 71.10147075433653,
+      "accepted": 2040,
+      "drafted": 5795
+    },
+    {
+      "case": 2,
+      "seed": 43,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 55.071348819416016,
+      "tps": 74.58000815177631,
+      "accepted": 2147,
+      "drafted": 5593
+    },
+    {
+      "case": 3,
+      "seed": 42,
+      "tokens": 1024,
+      "finish": "length",
+      "wall": 14.891525986138731,
+      "tps": 69.33718679427368,
+      "accepted": 474,
+      "drafted": 1482
+    },
+    {
+      "case": 4,
+      "seed": 42,
+      "tokens": 156,
+      "finish": "stop",
+      "wall": 1.2543979659676552,
+      "tps": 135.6479017880856,
+      "accepted": 111,
+      "drafted": 168
+    }
+  ],
+  "short": [
+    {
+      "case": 1,
+      "seed": 42,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 55.93178285006434,
+      "tps": 73.42626855145922,
+      "accepted": 2063,
+      "drafted": 5762
+    },
+    {
+      "case": 2,
+      "seed": 43,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 53.88358245091513,
+      "tps": 76.22838331888524,
+      "accepted": 2138,
+      "drafted": 5546
+    },
+    {
+      "case": 3,
+      "seed": 42,
+      "tokens": 1024,
+      "finish": "length",
+      "wall": 15.84403655398637,
+      "tps": 65.1269337474629,
+      "accepted": 406,
+      "drafted": 1538
+    },
+    {
+      "case": 4,
+      "seed": 42,
+      "tokens": 156,
+      "finish": "stop",
+      "wall": 1.2522008898667991,
+      "tps": 135.936077150422,
+      "accepted": 111,
+      "drafted": 168
+    }
+  ],
+  "packed64": [
+    {
+      "case": 1,
+      "seed": 42,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 53.822778622154146,
+      "tps": 76.3119013102954,
+      "accepted": 2098,
+      "drafted": 5667
+    },
+    {
+      "case": 2,
+      "seed": 43,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 52.503173565957695,
+      "tps": 78.23625052719328,
+      "accepted": 2155,
+      "drafted": 5553
+    },
+    {
+      "case": 3,
+      "seed": 42,
+      "tokens": 1024,
+      "finish": "length",
+      "wall": 14.2641048328951,
+      "tps": 72.41022739079008,
+      "accepted": 471,
+      "drafted": 1479
+    },
+    {
+      "case": 4,
+      "seed": 42,
+      "tokens": 156,
+      "finish": "stop",
+      "wall": 1.253641861025244,
+      "tps": 135.87105044243438,
+      "accepted": 111,
+      "drafted": 168
+    }
+  ],
+  "packed": [
+    {
+      "case": 1,
+      "seed": 42,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 51.017923950217664,
+      "tps": 80.5211111554998,
+      "accepted": 2184,
+      "drafted": 5424
+    },
+    {
+      "case": 2,
+      "seed": 43,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 51.160772238858044,
+      "tps": 80.29453310556246,
+      "accepted": 2171,
+      "drafted": 5444
+    },
+    {
+      "case": 3,
+      "seed": 42,
+      "tokens": 1024,
+      "finish": "length",
+      "wall": 14.871452256571501,
+      "tps": 69.42391061324466,
+      "accepted": 433,
+      "drafted": 1528
+    },
+    {
+      "case": 4,
+      "seed": 42,
+      "tokens": 156,
+      "finish": "stop",
+      "wall": 1.2602892029099166,
+      "tps": 135.0202361265255,
+      "accepted": 111,
+      "drafted": 168
+    }
+  ],
+  "packedrepeat": [
+    {
+      "case": 1,
+      "seed": 42,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 51.75173550611362,
+      "tps": 79.37582314865344,
+      "accepted": 2154,
+      "drafted": 5494
+    },
+    {
+      "case": 2,
+      "seed": 43,
+      "tokens": 4096,
+      "finish": "length",
+      "wall": 52.921090118121356,
+      "tps": 77.6186524117876,
+      "accepted": 2110,
+      "drafted": 5626
+    },
+    {
+      "case": 3,
+      "seed": 42,
+      "tokens": 1024,
+      "finish": "length",
+      "wall": 14.873944774270058,
+      "tps": 69.40919037478207,
+      "accepted": 433,
+      "drafted": 1528
+    },
+    {
+      "case": 4,
+      "seed": 42,
+      "tokens": 156,
+      "finish": "stop",
+      "wall": 1.2596705360338092,
+      "tps": 135.17205502658626,
+      "accepted": 111,
+      "drafted": 168
+    }
+  ]
+}

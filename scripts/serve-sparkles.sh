@@ -17,6 +17,14 @@ MAX_BATCH="${MAX_BATCH:-16}"
 MAX_CTX="${MAX_CTX:-1048576}"
 PREFIX_SLOTS="${PREFIX_SLOTS:-32}"
 
+# This touches only the proposal head. Unset the packing flag for baseline:
+# the native switch tests presence, not the value of the variable.
+case "${PACKED_SAMPLED_DRAFT:-1}" in
+  1) export NC_SHORTLIST=49280 NC_PACK_DRAFT_HEAD=1 ;;
+  0) unset NC_SHORTLIST NC_PACK_DRAFT_HEAD ;;
+  *) echo 'PACKED_SAMPLED_DRAFT must be 0 or 1' >&2; exit 2 ;;
+esac
+
 if [[ ! -f "$MODEL_DIR/params.json" ]]; then
   echo "Model directory missing params.json: $MODEL_DIR" >&2
   exit 1

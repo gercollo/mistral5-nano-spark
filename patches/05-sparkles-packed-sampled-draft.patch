@@ -1,0 +1,20 @@
+--- a/src/models/m5/m5_mtp.cu
++++ b/src/models/m5/m5_mtp.cu
+@@ -6487,7 +6487,7 @@
+     }
+ }
+ 
+-static constexpr uint32_t M5_MTP_TEKKEN_DRAFT_VOCAB    = 65536u;
++static const uint32_t M5_MTP_TEKKEN_DRAFT_VOCAB = []{ const char* v=std::getenv("NC_SHORTLIST"); return (v && std::strcmp(v,"49280")==0) ? 49280u : 65536u; }();
+ static constexpr uint32_t M5_MTP_Q2_DRAFT_D0_VOCAB_DEF = 196608u;
+ static constexpr uint32_t M5_MTP_Q2_DRAFT_D1_VOCAB_DEF = 65536u;
+ 
+@@ -12337,7 +12337,7 @@
+          (eng->lm_head.format == M5_WEIGHT_BF16) ||
+          (eng->lm_head.format == M5_WEIGHT_FP8_CHANNEL && eng->lm_head.scale_f32 != nullptr) ||
+          (eng->lm_head.format == M5_WEIGHT_FP8_TENSOR));
+-    const bool skip_nvfp4_for_q2 = mtp_q2_draft_enabled() && eng_will_have_q2 && q2_shape_ok;
++    const bool skip_nvfp4_for_q2 = (std::getenv("NC_PACK_DRAFT_HEAD") == nullptr) && mtp_q2_draft_enabled() && eng_will_have_q2 && q2_shape_ok;
+ 
+     const uint32_t v_draft_cfg = std::min(c.vocab_size, M5_MTP_TEKKEN_DRAFT_VOCAB);
+     const bool want_nvfp4_lm = !skip_nvfp4_for_q2 &&

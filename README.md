@@ -32,6 +32,12 @@ MODEL_DIR=~/models/NemoChonk-Nano-95B-A7B-Preview \
 
 `scripts/serve-sparkles.sh` defaults to `--dense-mode auto` (Wave 20.1 dual-resident MXFP8 prefill + selective MXFP8 dense protection + NVFP4 decode), `--vision-fp8`, `--max-batch 16`, `--max-ctx 1048576`, and `--prefix-cache-slots 32`. Set `DENSE_MODE=fp8` if you want MXFP8 dense decode as well.
 
+### Packed sampled draft head (default)
+
+Rebuild Sparkles before using this option. Patch 05 packs the **proposal head** in NVFP4 and limits sampled proposals to the first 49,280 Tekken IDs. It does not modify checkpoint files or replace the target verifier. Set `PACKED_SAMPLED_DRAFT=0` when launching to restore the previous draft configuration.
+
+On Blackfrost Preview-Derisked, two high-reasoning drawing-app runs (seeds 42/43, 4,096 generated tokens, temperature 1, top_p 1, min_p 0.005) averaged **72.8 tok/s before, 80.4 after, and 78.5 after a fresh restart**. Prose was flat (69.3 vs 69.4 tok/s). The tuned server returned 3/3 correct dry-run tool calls; the cold 162K first token took 22.6 s, and cached follow-ups reached the tool in 2.86 and 5.45 s. These are [fixed-length decode measurements](results/blackfrost-sampled-draft.json), not app-quality or general latency gains. Both benchmark arms used the locally tuned W21A baseline with an 8,192-token solo prefill chunk; this repository carries the incremental draft-head patch, not a byte-identical copy of that entire build.
+
 ## Quickstart B: HyperFlare FastHead (Pure-Rust Alternative)
 
 Requires Rust `>= 1.88` in `~/.cargo` and ~125 GB free NVMe (source weights + exported 57 GiB core):

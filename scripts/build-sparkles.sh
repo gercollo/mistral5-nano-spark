@@ -24,6 +24,8 @@ git -C "$SPARKLES_DIR" fetch --quiet
 git -C "$SPARKLES_DIR" checkout --force "$SPARKLES_COMMIT"
 git -C "$SPARKLES_DIR" apply "$REPO_DIR/patches/01-sparkles-cuda130-ptx88-compat.patch"
 
+git -C "$SPARKLES_DIR" apply "$REPO_DIR/patches/05-sparkles-packed-sampled-draft.patch"
+
 echo "[3/3] Compiling Sparkles M5 binaries with CUDA 13.0 (sm_121a)..."
 docker run --rm --user "$(id -u):$(id -g)" \
   -v "$HOME:$HOME" \
