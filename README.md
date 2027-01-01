@@ -19,7 +19,7 @@ Prerequisites: DGX Spark (GB10, Ubuntu 24.04 arm64, Driver 580+ / CUDA 13.0+, Do
 git clone https://github.com/gercollo/mistral5-nano-spark.git
 cd mistral5-nano-spark
 
-# 1. Build Sparkles W21A M5 binaries with the CUDA 13.0 PTX 8.8 compatibility patch (~45 s)
+# 1. Build Sparkles M5 with CUDA 13.0 compatibility, packed drafts and tool prefix reuse
 ./scripts/build-sparkles.sh
 
 # 2. Download any native MXFP4/MXFP8 Mistral 5 Nano checkpoint (stock, Derisked, or Uncensored)
@@ -31,6 +31,22 @@ MODEL_DIR=~/models/NemoChonk-Nano-95B-A7B-Preview \
 ```
 
 `scripts/serve-sparkles.sh` defaults to `--dense-mode auto` (Wave 20.1 dual-resident MXFP8 prefill + selective MXFP8 dense protection + NVFP4 decode), `--vision-fp8`, `--max-batch 16`, `--max-ctx 1048576`, and `--prefix-cache-slots 32`. Set `DENSE_MODE=fp8` if you want MXFP8 dense decode as well.
+
+### Reuse tool definitions across chats (default)
+
+Rebuild with `./scripts/build-sparkles.sh` and restart the server. [Patch 06](patches/06-sparkles-shared-tool-prefix.patch) saves a prefix checkpoint after `[/AVAILABLE_TOOLS]` when the M5 tool block spans at least 512 tokens, including its delimiters. New chats can reuse the same system message and ordered tool definitions even if the question or reasoning effort changes. No new launch flags. The extra checkpoint shares the existing slot budget.
+
+On one GB10, three synthetic catalogs of 49 tools each produced prompts of about 14K tokens. Median times on the same inputs:
+
+| Request | Before | With patch 06 |
+|---|---:|---:|
+| First complete tool call per catalog (3) | 1.971 s | 2.036 s |
+| New question, same catalog: complete tool call (9) | 885 ms | 176 ms |
+| New question, same catalog: first visible text (6) | 797 ms | 92 ms |
+
+Cached tokens rose from 8,192 to 13,955. A changed tool definition correctly invalidated the catalog. Both builds passed all 24 scored requests. The gain comes from skipping repeated prefill, not faster decoding. Both benchmark arms used [Blackfrost-Research/NemoChonk-Nano-95B-A7B-Preview-Derisked](https://huggingface.co/Blackfrost-Research/NemoChonk-Nano-95B-A7B-Preview-Derisked) with the DankAttn Agent v1 adapter enabled. The adapter is not bundled or required for caching. [Paired timing data](results/shared-tool-prefix.json).
+
+Check a running quickstart server with `python3 scripts/check-tool-prefix.py`. The check sends three independent synthetic requests and validates the tool arguments without executing them. Expect fewer than 100 uncached tokens on the last two requests. This is a smoke test, not the timing suite.
 
 ### Packed sampled draft head (default)
 

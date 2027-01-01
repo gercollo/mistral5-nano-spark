@@ -1,0 +1,26 @@
+diff --git a/src/models/m5/m5_tokenizer.cpp b/src/models/m5/m5_tokenizer.cpp
+index a32f4ac..1e09442 100644
+--- a/src/models/m5/m5_tokenizer.cpp
++++ b/src/models/m5/m5_tokenizer.cpp
+@@ -2187,6 +2187,7 @@ RenderedChat M5Tokenizer::apply_chat_template(const std::vector<ChatMessage>& me
+             if (!emitted_tools_and_settings) {
+                 emitted_tools_and_settings = true;
+                 if (!opts.tools_json.empty()) {
++                    const auto tools_start = rc.token_ids.size();
+                     std::string tools_arr = "[";
+                     for (size_t i = 0u; i < opts.tools_json.size(); ++i) {
+                         if (i > 0u) tools_arr += ", ";
+@@ -2196,6 +2197,13 @@ RenderedChat M5Tokenizer::apply_chat_template(const std::vector<ChatMessage>& me
+                     if (!emit_proto(id_begin_tools, "[AVAILABLE_TOOLS]")) return rc;
+                     if (!emit_data(tools_arr, true)) return rc;
+                     if (!emit_proto(id_end_tools, "[/AVAILABLE_TOOLS]")) return rc;
++                    // Reuse a large tool catalog across unrelated chats, even when
++                    // reasoning effort changes. No change to the rendered token stream.
++                    if (rc.token_ids.size() - tools_start >= 512u) {
++                        rc.turn_token_offsets.push_back((uint32_t)rc.token_ids.size());
++                        rc.turn_byte_offsets.push_back((uint32_t)rc.rendered_bytes.size());
++                        rc.turn_vis_offsets.push_back((uint32_t)rc.visible_bytes.size());
++                    }
+                 }
+                 if (!resolved_effort.empty()) {
+                     /* Match Python json.dumps(..., ensure_ascii=False) exact spacing: {"reasoning_effort": "..."} */

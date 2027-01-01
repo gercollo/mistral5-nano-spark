@@ -4,7 +4,7 @@ set -euo pipefail
 # Build devteapot/Sparkles (--arch m5) for DGX Spark GB10 (sm_121a) on Driver 580 / CUDA 13.0.
 # Applies patches/01-sparkles-cuda130-ptx88-compat.patch (45-site PTX 8.8 polyfill for
 # cvt.rn.bf16x2.e4m3x2 / cvt.rn.bf16x2.e2m1x2) and compiles natively against CUDA 13.0 inside
-# the builder container; the resulting binaries run directly on the Spark host without Docker.
+# the builder container. Patches 05 and 06 add packed drafts and tool prefix reuse.
 
 SPARKLES_DIR="${SPARKLES_DIR:-$HOME/sparkles}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,6 +25,7 @@ git -C "$SPARKLES_DIR" checkout --force "$SPARKLES_COMMIT"
 git -C "$SPARKLES_DIR" apply "$REPO_DIR/patches/01-sparkles-cuda130-ptx88-compat.patch"
 
 git -C "$SPARKLES_DIR" apply "$REPO_DIR/patches/05-sparkles-packed-sampled-draft.patch"
+git -C "$SPARKLES_DIR" apply "$REPO_DIR/patches/06-sparkles-shared-tool-prefix.patch"
 
 echo "[3/3] Compiling Sparkles M5 binaries with CUDA 13.0 (sm_121a)..."
 docker run --rm --user "$(id -u):$(id -g)" \
