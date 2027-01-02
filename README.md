@@ -19,7 +19,7 @@ Prerequisites: DGX Spark (GB10, Ubuntu 24.04 arm64, Driver 580+ / CUDA 13.0+, Do
 git clone https://github.com/gercollo/mistral5-nano-spark.git
 cd mistral5-nano-spark
 
-# 1. Build Sparkles M5 with CUDA 13.0 compatibility, packed drafts and tool prefix reuse
+# 1. Build Sparkles M5 with CUDA 13.0 compatibility, packed drafts, prefix sharing and pattern drafting
 ./scripts/build-sparkles.sh
 
 # 2. Download any native MXFP4/MXFP8 Mistral 5 Nano checkpoint (stock, Derisked, or Uncensored)
@@ -30,9 +30,19 @@ MODEL_DIR=~/models/NemoChonk-Nano-95B-A7B-Preview \
 ./scripts/serve-sparkles.sh
 ```
 
-`scripts/serve-sparkles.sh` defaults to `--dense-mode auto` (Wave 20.1 dual-resident MXFP8 prefill + selective MXFP8 dense protection + NVFP4 decode), `--vision-fp8`, `--max-batch 16`, `--max-ctx 1048576`, and `--prefix-cache-slots 32`. Set `DENSE_MODE=fp8` if you want MXFP8 dense decode as well.
+`scripts/serve-sparkles.sh` defaults to `--dense-mode auto` (Wave 20.1 dual-resident MXFP8 prefill + selective MXFP8 dense protection + NVFP4 decode), `--vision-fp8`, `--max-batch 16`, `--max-ctx 1048576`, and `--prefix-cache-slots 64`. Set `DENSE_MODE=fp8` if you want MXFP8 dense decode as well.
 
-### Reuse tool definitions across chats (default)
+### Parallel agents and long follow-ups (patch 07)
+
+Four simultaneous requests with the same 49 tools finished in **2.15 s instead of 8.05 s** on one GB10. After filling the cache, two changed questions on a 162K conversation took **2.97 s instead of 25.80 s** on average, measured through the complete, correct tool call. Cold prompts and prose did not get faster.
+
+[Patch 07](patches/07-sparkles-agent-cache-and-patterns.patch) lets requests with the same large tool catalog wait for the first request to cache it. It also protects long text turn boundaries from eviction by periodic checkpoints. The 64 RAM checkpoints can retain more KV pages. On greedy suffix misses, the model can verify short arithmetic patterns in repeated rows before falling back to MTP. Inspired by [spark-engine v0.5.0](https://github.com/fly9i/spark-engine/releases/tag/v0.5.0).
+
+Use a dedicated Sparkles checkout: the builder force-checks out the engine pin. Rebuild and restart, then run `python3 scripts/check-tool-prefix.py --parallel`. Expect one cold request and three hits with the right cities. No tools are executed. `SPARKLES_M5_SHARE_MS=30000` bounds the wait, `SPARKLES_M5_PATTERN=1` enables pattern proposals. Set either to `0` to disable it. `PREFIX_SLOTS=32` restores the previous capacity only.
+
+[Per-run data](results/agent-cache.json) · [Configuration, changelog and benchmarks](https://github.com/gercollo/mistral5-nano-spark/releases/tag/agent-prefix-reuse). The measurements use the Derisked checkpoint with DankAttn Agent v1, not the stock quickstart. Greedy repetitive JSON rose from 200.72 to 215.16 tok/s. The cold 162K call took 26.03 s versus 25.44 s before.
+
+### Reuse tool definitions across chats (patch 06)
 
 Rebuild with `./scripts/build-sparkles.sh` and restart the server. [Patch 06](patches/06-sparkles-shared-tool-prefix.patch) saves a prefix checkpoint after `[/AVAILABLE_TOOLS]` when the M5 tool block spans at least 512 tokens, including its delimiters. New chats can reuse the same system message and ordered tool definitions even if the question or reasoning effort changes. No new launch flags. The extra checkpoint shares the existing slot budget.
 
@@ -116,7 +126,7 @@ All raw receipts are saved verbatim in [`results/`](results/) on identical `Open
 
 ## Known Limits
 
-- **Avoid `--kv-disk-dir` during long cold prefills:** enabling `.skv` disk spilling triggered 101 synchronous NVMe writes (`15 GB`) during our 248K/500K cold prefill sweep, throttling 248K prefill from `6,081` down to `1,959 tok/s`. Use in-VRAM `--prefix-cache-slots 32` instead (default in `scripts/serve-sparkles.sh`).
+- **Avoid `--kv-disk-dir` during long cold prefills:** enabling `.skv` disk spilling triggered 101 synchronous NVMe writes (`15 GB`) during our 248K/500K cold prefill sweep, throttling 248K prefill from `6,081` down to `1,959 tok/s`. Use in-VRAM `--prefix-cache-slots 64` instead (default in `scripts/serve-sparkles.sh`).
 - **Sparkles CUDA 13.0 PTX polyfill:** `patches/01-sparkles-cuda130-ptx88-compat.patch` is bit-exact for every E4M3 and E2M1 value (exact in FP16/FP32/BF16); upgrading Spark's driver/toolkit to CUDA 13.5 removes the need for the patch.
 - **Stub `config.json` gotcha:** Sparkles reads `config.json` before `params.json`; `scripts/serve-sparkles.sh` automatically omits minimal stub `config.json` files via a symlink directory so `params.json` (`dsa`, `fp8_kv_cache`, `mtp`, `vision`) loads cleanly.
 - **License:** scripts and patches in this repo are Apache-2.0 (`LICENSE`, `NOTICE`). Mistral 5 Nano weights are governed by the Mistral 5 Ecosystem Open-Weight License.

@@ -8,6 +8,9 @@ This repository contains no model weights. It builds on and credits:
   VMM paged FP8 KV, Pixtral FP8 vision, and adaptive MTP k<=7 runtime.
 - thefullctx/BARE for the shared system and tool prefix benchmark that inspired
   the M5 checkpoint in patch 06 (https://github.com/thefullctx/bare-engine/pull/161).
+- fly9i/spark-engine v0.5.0 for the active prefix sharing and pattern drafting
+  ideas behind the independent M5 implementation in patch 07
+  (https://github.com/fly9i/spark-engine/releases/tag/v0.5.0).
 - NVIDIA/hyperflare-inference (Apache-2.0) for the pure-Rust Flare runtime and
   Ignition AOT exporter.
 - local-inference-lab/hyperflare-recipes and local-inference-lab/flashinfer

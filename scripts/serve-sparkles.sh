@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Serve any native MXFP4/MXFP8 Mistral 5 Nano checkpoint directly via Sparkles W21A (--arch m5)
 # with zero export step, zero Docker at runtime, 1M VMM paged FP8 KV, Pixtral FP8 vision,
-# adaptive MTP k<=7, and 32 in-VRAM prefix checkpoints.
+# adaptive MTP k<=7, and 64 in-VRAM prefix checkpoints.
 # Note: --kv-disk-dir is intentionally omitted because periodic .skv spills throttle
 # long cold prefills (248K prefill dropped from 6,081 to 1,959 tok/s when enabled).
 
@@ -15,7 +15,9 @@ PORT="${PORT:-8000}"
 DENSE_MODE="${DENSE_MODE:-auto}"          # auto = Wave 20.1 NVFP4+MXFP8 prefill; fp8 = MXFP8 decode
 MAX_BATCH="${MAX_BATCH:-16}"
 MAX_CTX="${MAX_CTX:-1048576}"
-PREFIX_SLOTS="${PREFIX_SLOTS:-32}"
+PREFIX_SLOTS="${PREFIX_SLOTS:-64}"
+export SPARKLES_M5_SHARE_MS="${SPARKLES_M5_SHARE_MS:-30000}"
+export SPARKLES_M5_PATTERN="${SPARKLES_M5_PATTERN:-1}"
 
 # This touches only the proposal head. Unset the packing flag for baseline:
 # the native switch tests presence, not the value of the variable.
